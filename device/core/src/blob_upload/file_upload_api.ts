@@ -125,9 +125,24 @@ export class FileUploadApi implements FileUploadInterface {
             if (!correlationId) throw new ReferenceError('correlationId cannot be \'' + correlationId + '\'');
             if (!uploadResult) throw new ReferenceError('uploadResult cannot be \'' + uploadResult + '\'');
             this._authenticationProvider.getDeviceCredentials((_err, deviceCredentials) => {
-                /*Codes_SRS_NODE_FILE_UPLOAD_ENDPOINT_16_013: [`notifyUploadComplete` shall create a `POST` HTTP request to a path formatted as the following:`/devices/URI_ENCODED(<deviceId>)/files/<correlationId>?api-version=<api-version>`]*/
-                const path = endpoint.devicePath(encodeUriComponentStrict(deviceCredentials.deviceId)) + '/files/notifications/' + encodeURIComponent(correlationId) + endpoint.versionQueryString();
-                const body = JSON.stringify(uploadResult);
+                /*Codes_SRS_NODE_FILE_UPLOAD_ENDPOINT_16_013: [`notifyUploadComplete` shall create a `POST` HTTP request to a path formatted as the following:`/devices/URI_ENCODED(<deviceId>)/files/notifications?api-version=<api-version>`]*/
+                const path = endpoint.devicePath(encodeUriComponentStrict(deviceCredentials.deviceId)) + '/files/notifications' + endpoint.versionQueryString();
+
+                /*Codes_SRS_NODE_FILE_UPLOAD_ENDPOINT_16_015: [The `POST` HTTP request shall have the following body:
+                ```
+                {
+                  correlationId: '<correlationId>',
+                  isSuccess: <true/false>,
+                  statusCode: <upload status code from the blob upload>,
+                  statusDescription: <string describing the status code>
+                }
+                ```]*/
+                const body = JSON.stringify({
+                    correlationId: correlationId,
+                    isSuccess: uploadResult.isSuccess,
+                    statusCode: uploadResult.statusCode,
+                    statusDescription: uploadResult.statusDescription
+                });
 
                 /*Codes_SRS_NODE_FILE_UPLOAD_ENDPOINT_16_014: [The `POST` HTTP request shall have the following headers:
                 ```
@@ -142,7 +157,8 @@ export class FileUploadApi implements FileUploadInterface {
                     Host: deviceCredentials.host,
                     'User-Agent': packageJson.name + '/' + packageJson.version,
                     'Content-Type': 'application/json; charset=utf-8',
-                    'Content-Length': body.length,
+                    // the body is written as utf8, so the length has to be computed in bytes and not in characters.
+                    'Content-Length': Buffer.byteLength(body, 'utf8'),
                     'iothub-name': deviceCredentials.host.split('.')[0]
                 };
 
