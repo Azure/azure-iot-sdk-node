@@ -58,7 +58,7 @@ The `POST` HTTP request shall have the following body:
 **SRS_NODE_FILE_UPLOAD_ENDPOINT_16_012: [** `notifyUploadComplete` shall throw a `ReferenceError` if `uploadResult` is falsy. **]**
 
 **SRS_NODE_FILE_UPLOAD_ENDPOINT_16_013: [** `notifyUploadComplete` shall create a `POST` HTTP request to a path formatted as the following:
-`/devices/<deviceId>/files/<correlationId>?api-version=<api-version>` **]**
+`/devices/<deviceId>/files/notifications?api-version=<api-version>` **]**
 
 **SRS_NODE_FILE_UPLOAD_ENDPOINT_16_014: [** The `POST` HTTP request shall have the following headers:
 ```
@@ -74,6 +74,7 @@ Authorization: <sharedAccessSignature>,
 **SRS_NODE_FILE_UPLOAD_ENDPOINT_16_015: [** The `POST` HTTP request shall have the following body:
 ```
 {
+  correlationId: '<correlationId>',
   isSuccess: <true/false>,
   statusCode: <upload status code from the blob upload>,
   statusDescription: <string describing the status code>
